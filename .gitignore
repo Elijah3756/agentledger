@@ -1,0 +1,12 @@
+# Editor / tool configs
+.claude/
+.DS_Store
+.vscode/
+.idea/
+
+# Node (if you later add a build step)
+node_modules/
+
+# OS / junk
+*.log
+*.tmp

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="AgentLedger Seal">
+  <defs>
+    <path id="sealTop" d="M 28 100 A 72 72 0 0 1 172 100" fill="none"/>
+    <path id="sealBottom" d="M 34 115 A 66 66 0 0 0 166 115" fill="none"/>
+  </defs>
+
+  <!-- Outer ring -->
+  <circle cx="100" cy="100" r="96" fill="#F7F5EE" stroke="#0B2545" stroke-width="2"/>
+  <circle cx="100" cy="100" r="88" fill="none" stroke="#0B2545" stroke-width="1"/>
+
+  <!-- Text ring (curved) -->
+  <text font-family="Libre Baskerville, Georgia, serif" font-size="11" fill="#0B2545" letter-spacing="4">
+    <textPath href="#sealTop" startOffset="50%" text-anchor="middle">AGENTLEDGER</textPath>
+  </text>
+  <text font-family="Libre Baskerville, Georgia, serif" font-size="8" fill="#0B2545" letter-spacing="3">
+    <textPath href="#sealBottom" startOffset="50%" text-anchor="middle">EST • 2026 • TRUST INFRASTRUCTURE</textPath>
+  </text>
+
+  <!-- Stars separating text -->
+  <g fill="#C9A961">
+    <polygon points="28,100 31,97 31,103" />
+    <polygon points="172,100 169,97 169,103" />
+  </g>
+
+  <!-- Inner emblem: shield with ledger lines -->
+  <g transform="translate(100 100)">
+    <!-- Shield -->
+    <path d="M 0 -42 L 32 -32 L 32 6 Q 32 26 0 40 Q -32 26 -32 6 L -32 -32 Z"
+          fill="#0B2545" stroke="#C9A961" stroke-width="1.5"/>
+
+    <!-- Ledger lines (balance/ledger motif) -->
+    <line x1="-20" y1="-18" x2="20" y2="-18" stroke="#C9A961" stroke-width="1.2"/>
+    <line x1="-20" y1="-10" x2="20" y2="-10" stroke="#F7F5EE" stroke-width="1"/>
+    <line x1="-20" y1="-2" x2="20" y2="-2" stroke="#F7F5EE" stroke-width="1"/>
+    <line x1="-20" y1="6" x2="20" y2="6" stroke="#F7F5EE" stroke-width="1"/>
+
+    <!-- Central A monogram -->
+    <path d="M -10 22 L 0 -14 L 10 22 M -6 10 L 6 10"
+          fill="none" stroke="#C9A961" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Laurel flourishes -->
+  <g fill="none" stroke="#0B2545" stroke-width="0.8" stroke-linecap="round">
+    <path d="M 50 155 Q 58 150 62 158"/>
+    <path d="M 56 160 Q 64 155 68 163"/>
+    <path d="M 150 155 Q 142 150 138 158"/>
+    <path d="M 144 160 Q 136 155 132 163"/>
+  </g>
+</svg>
