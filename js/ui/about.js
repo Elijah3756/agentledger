@@ -21,8 +21,28 @@ export function render(root) {
       ['agent.js', 'The simulated financial AI agent. Generates baseline (policy-compliant), policy-violating, and compromise-pattern transactions. Also houses policy-check logic.'],
       ['registry.js', 'Canonical state store for agents, credentials, transactions, flags, and the bureau audit log. Persists to localStorage; subscribers are notified on every mutation.'],
       ['attestation.js', 'The attestation API. Accepts (agent_did, transaction) and returns (identity_verified, authorized, trust_score, sub_scores, risk_flags, attestation_id, latency_ms). This is what a real bank would call on every agent-initiated order.'],
-      ['incident.js', 'GenAI layer: calls Claude via the Anthropic Messages API to write plain-English incident reports for flagged agents. BYOK (key stored only in sessionStorage). Template fallback if no key.']
+      ['incident.js', 'GenAI layer (fallback): one-shot Claude call that writes a plain-English incident report for flagged agents. BYOK (key stored only in sessionStorage). Template fallback if no key.'],
+      ['autoresponder.js', 'Agentic layer: a multi-turn Claude agent with tool use. Given a flagged agent, it calls 6 tools (get_agent, list_recent_transactions, list_flags, get_baseline_stats, list_peer_agents, execute_action), reasons over the evidence, and takes real action on the registry (monitor / quarantine / revoke / reinstate). This is the genuine agentic loop in the project.']
     ])
+  ]));
+
+  // Agentic loop explainer
+  c.appendChild(h('div', { class: 'panel' }, [
+    h('h2', {}, 'The Agentic Loop'),
+    h('p', {}, 'AgentLedger itself is trust infrastructure for third-party agents, but the prototype also ships its own Claude-powered investigator. When an agent is flagged in the sandbox or demo, the "Deploy Auto-Response Agent" button spawns a live agentic loop: Claude (sonnet-4-5) receives a briefing, calls tools to gather evidence, reasons about what it finds, and executes an authoritative action on the registry. The user watches every tool call, input, and result stream into the UI in real time.'),
+    h('h4', { class: 'mt-2' }, 'Tools the agent can call'),
+    h('table', {}, [
+      h('thead', {}, h('tr', {}, [h('th', {}, 'Tool'), h('th', {}, 'Purpose')])),
+      h('tbody', {}, [
+        row('get_agent', 'Profile, policy, trust score, sub-scores, status'),
+        row('list_recent_transactions', 'Last N transactions with attestation verdicts'),
+        row('list_flags', 'All recorded risk flags with timestamps and reasons'),
+        row('get_baseline_stats', 'Statistical comparison between early and recent behavior'),
+        row('list_peer_agents', 'Other agents from same deployer (deployer-wide pattern check)'),
+        row('execute_action', 'Authoritative state change: monitor / quarantine / revoke / reinstate')
+      ])
+    ]),
+    h('p', { class: 'small muted mt-2' }, 'The agent is bounded: a maximum of 8 turns, a single execute_action call, explicit decision guide in the system prompt. Requires an Anthropic API key (BYOK) since the prototype runs entirely in-browser.')
   ]));
 
   // Honest scope

@@ -583,3 +583,84 @@ footer a { color: var(--gold); }
   50% { opacity: 0.5; }
 }
 .pulse { animation: pulse 1.2s ease-in-out infinite; }
+
+/* ======== Auto-responder trace ======== */
+.ar-trace {
+  margin-top: 1rem;
+  padding: 0.2rem;
+  max-height: 60vh;
+  overflow-y: auto;
+  border-top: 1px solid var(--stone-2);
+  border-bottom: 1px solid var(--stone-2);
+}
+.ar-step {
+  background: var(--parchment);
+  border: 1px solid var(--stone-2);
+  border-left: 4px solid var(--navy-2);
+  padding: 0.7rem 0.9rem;
+  margin: 0.6rem 0;
+  border-radius: 2px;
+  animation: stepIn 0.25s ease-out;
+}
+.ar-step.ar-start { border-left-color: var(--gold); background: #FDFAF0; }
+.ar-step.ar-reasoning { border-left-color: var(--navy); }
+.ar-step.ar-tool { border-left-color: #4a6fa5; background: #F8FAFC; }
+.ar-step.ar-tool-exec { border-left-color: var(--crimson); background: #FDF6F6; }
+.ar-step.ar-tool-loose { border-left-color: #4a6fa5; background: #F8FAFC; }
+.ar-step.ar-end { border-left-color: var(--forest); background: #F3F7F3; }
+.ar-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-2);
+  margin-bottom: 0.35rem;
+}
+.ar-step.ar-tool .ar-label { color: #4a6fa5; }
+.ar-step.ar-tool-exec .ar-label { color: var(--crimson); }
+.ar-step.ar-end .ar-label { color: var(--forest); }
+.ar-turn {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: #999;
+  letter-spacing: 0.15em;
+  padding: 0.6rem 0 0.3rem;
+  text-transform: lowercase;
+}
+.ar-body {
+  font-size: 0.88rem;
+  color: var(--ink);
+  line-height: 1.55;
+}
+.ar-tool-head {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  margin-bottom: 0.35rem;
+}
+.ar-tool-args summary,
+.ar-tool-result-slot summary,
+.ar-step details summary {
+  cursor: pointer;
+  padding: 0.2rem 0;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: #666;
+  list-style: revert;
+}
+.ar-tool-args pre,
+.ar-tool-result-slot pre,
+.ar-step details pre {
+  max-height: 260px;
+  overflow: auto;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  margin-top: 0.25rem;
+}
+.ar-tool-result-slot { margin-top: 0.3rem; }
+
+@keyframes stepIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

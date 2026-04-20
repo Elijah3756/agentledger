@@ -9,6 +9,9 @@ import { attest, revokeAgent, reinstateAgent } from '../attestation.js';
 import { getAgents, getAgent, registerAgent, subscribe, resetAll, getState } from '../registry.js';
 import { bandFor } from '../scoring.js';
 import { generateIncidentReport, setApiKey, getApiKey, templateIncident } from '../incident.js';
+import { openAutoResponderModal } from './autoresponder-ui.js';
+
+const AUTO_TRIGGER_KEY = 'agentledger:auto-respond';
 
 let unsubscribe = null;
 let selectedAgentId = null;
@@ -24,6 +27,16 @@ export function render(root) {
       h('h1', {}, 'Agent Registry & Live Attestation')
     ]),
     h('div', { class: 'row' }, [
+      h('label', {
+        class: 'small', style: 'display: flex; align-items: center; gap: 0.4rem; color: var(--navy-2); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.7rem;'
+      }, [
+        h('input', {
+          type: 'checkbox',
+          checked: localStorage.getItem(AUTO_TRIGGER_KEY) === '1',
+          on: { change: (e) => { localStorage.setItem(AUTO_TRIGGER_KEY, e.target.checked ? '1' : '0'); } }
+        }),
+        'Auto-Respond on Flags'
+      ]),
       h('button', { class: 'btn btn-gold btn-sm', type: 'button', on: { click: () => openRegisterModal() } }, '+ Register Agent'),
       h('button', { class: 'btn btn-ghost btn-sm', type: 'button', on: { click: () => openKeyModal() } }, '⚙ Claude API Key'),
       h('button', { class: 'btn btn-danger btn-sm', type: 'button', on: { click: () => { if (confirm('Clear all sandbox state?')) resetAll(); } } }, '↺ Reset')
@@ -153,7 +166,8 @@ function renderDetailPanel(col) {
       ? h('button', { class: 'btn btn-danger btn-sm', type: 'button', on: { click: () => { revokeAgent(agent.id, 'manual revocation from sandbox'); } } }, 'Manually Revoke')
       : h('button', { class: 'btn btn-gold btn-sm', type: 'button', on: { click: () => { reinstateAgent(agent.id); } } }, 'Reinstate'),
     h('button', { class: 'btn btn-ghost btn-sm', type: 'button', on: { click: () => openVdcModal(agent) } }, 'View Credential'),
-    h('button', { class: 'btn btn-ghost btn-sm', type: 'button', on: { click: () => openIncidentModal(agent) } }, '⚙ Generate Incident Report')
+    h('button', { class: 'btn btn-ghost btn-sm', type: 'button', on: { click: () => openAutoResponderModal(agent, triggerFor(agent)) } }, '🤖 Deploy Auto-Response Agent'),
+    h('button', { class: 'btn btn-ghost btn-sm', type: 'button', on: { click: () => openIncidentModal(agent) } }, 'Incident Template')
   ]));
 
   panel.appendChild(h('h4', { class: 'mt-2' }, 'Recent Transactions'));
@@ -185,11 +199,28 @@ function renderDetailPanel(col) {
 async function fireTx(agentId, scenario, n = 1) {
   const agent = getAgent(agentId);
   if (!agent) return;
+  const prevStatus = agent.status;
+  const prevFlagCount = agent.flags.length;
   for (let i = 0; i < n; i++) {
     const tx = nextTransaction(agent, scenario);
     attest(agent.id, tx);
     if (n > 1) await new Promise(r => setTimeout(r, 40));
   }
+  const post = getAgent(agentId);
+  if (!post) return;
+  const newFlag = post.flags.length > prevFlagCount;
+  const statusWorsened = prevStatus === 'active' && post.status !== 'active';
+  const autoOn = localStorage.getItem(AUTO_TRIGGER_KEY) === '1';
+  if (autoOn && (statusWorsened || newFlag) && getApiKey()) {
+    setTimeout(() => openAutoResponderModal(post, triggerFor(post)), 400);
+  }
+}
+
+function triggerFor(agent) {
+  if (agent.status === 'revoked') return 'Credential revoked — conduct retrospective review and confirm or reverse.';
+  if (agent.status === 'flagged') return 'Agent flagged by the bureau — determine appropriate response.';
+  if (agent.flags.length > 0) return 'Risk flags recorded against agent — review and decide.';
+  return 'Proactive compliance review requested.';
 }
 
 function openRegisterModal() {

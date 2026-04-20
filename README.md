@@ -38,7 +38,8 @@ agentledger/
 │   ├── anomaly.js        — rolling-window z-score detection
 │   ├── attestation.js    — the attestation API
 │   ├── registry.js       — in-memory store with localStorage persistence
-│   ├── incident.js       — GenAI incident report writer (Claude)
+│   ├── incident.js       — one-shot GenAI incident writer (Claude, fallback)
+│   ├── autoresponder.js  — agentic investigator loop (Claude + 6 tools)
 │   └── ui/
 │       ├── landing.js
 │       ├── demo.js       — 7-step guided walkthrough
@@ -100,6 +101,7 @@ The MGT 8803 final project rubric spans three deliverables (report, pitch deck, 
 | 18-month roadmap / exit | Report | §13 |
 | Technical feasibility | Prototype | Live attestation API, anomaly detection, revocation |
 | GenAI / NLP integration | Prototype | Claude-powered incident report writer (`js/incident.js`) |
+| Agentic AI | Prototype | Multi-turn Claude agent with tool use — investigates flagged agents and executes real state changes on the registry (`js/autoresponder.js`) |
 | Pitch deck | Deck | `AgentLedger_Pitch_Deck.html` |
 
 ## Honest scope — prototype vs. production
